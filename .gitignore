@@ -1,0 +1,5 @@
+build/
+ams-vita/
+ams-math/
+.cache/
+tmp/
