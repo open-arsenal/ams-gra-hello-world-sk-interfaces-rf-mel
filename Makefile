@@ -2,6 +2,8 @@ BUILD_DIR ?= build
 CMAKE ?= cmake
 CTEST ?= ctest
 CPPCHECK ?= cppcheck
+CI_SERVER_FQDN ?= gitlab.com
+HELLO_WORLD_SK_NAMESPACE ?= open-arsenal/ams-gra/hello-world-sk
 
 .PHONY: all deps configure build test check clean
 
@@ -9,13 +11,13 @@ all: build
 
 deps:
 	@if [ ! -d "ams-vita" ]; then \
-		git clone https://gitlab.il2.dev/tsnow/il2/unclassified/distroa/hello-world-sk/libraries/ams-vita.git ams-vita; \
+		git clone https://$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)/libraries/ams-vita.git ams-vita; \
 	fi
 	@if [ ! -d "ams-math" ]; then \
-		git clone https://gitlab.il2.dev/tsnow/il2/unclassified/distroa/hello-world-sk/libraries/ams-math.git ams-math; \
+		git clone https://$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)/libraries/ams-math.git ams-math; \
 	fi
 
-configure:
+configure: deps
 	$(CMAKE) -S . -B $(BUILD_DIR) -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
 build: configure

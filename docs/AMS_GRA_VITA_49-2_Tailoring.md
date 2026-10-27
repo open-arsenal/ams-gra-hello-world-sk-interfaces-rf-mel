@@ -154,7 +154,7 @@ The `Bit Used?` column specifies whether a bit (and if relevant, the related fie
 |  |  | 24 | N | 0 | 0 | .controlleeUuid | Controlee UUID |  |  |  |  |
 |  |  | 23 | N | 0 | 0 | .controllerId | Controller ID |  |  |  |  |
 |  |  | 22 | N | 0 | 0 | .controllerUuid | Controller UUID |  |  |  |  |
-|  |  | 21 | E | 0 | 0:1 | .infoSource | Information source is a pointer to the Configuration Object or Antenna Information File (AIF) that describes the VA (Virtual Antenna) being controlled by this packet. In order to ensure the Configuration Object index is unique, the most significant 16 bits  (bits 31:16) of this field indicate the MEL, and the least significant 16 bits (bits 15:0) indicate the Config Obj. or AIF index for that MEL. |  |  |  |  |
+|  |  | 21 | E | 0 | 0:1 | .infoSource | Information source is a pointer to the Configuration Object or Antenna Information File (AIF) that describes the VA (Virtual Aperture) being controlled by this packet. In order to ensure the Configuration Object index is unique, the most significant 16 bits  (bits 31:16) of this field indicate the MEL, and the least significant 16 bits (bits 15:0) indicate the Config Obj. or AIF index for that MEL. |  |  |  |  |
 |  |  | 20 | N | 0 | 0 | .trackId | Track ID |  |  |  |  |
 |  |  | 19 | N | 0 | 0 | .countryCode | Country code |  |  |  |  |
 |  |  | 18 | N | 0 | 0 | .operator | Operator |  |  |  |  |
@@ -374,7 +374,7 @@ The `Bit Used?` column specifies whether a bit (and if relevant, the related fie
 |  |  | 24 | N | 0 | 0 | .controlleeUuid | Controlee UUID |  |  |  |  |
 |  |  | 23 | N | 0 | 0 | .controllerId | Controller ID |  |  |  |  |
 |  |  | 22 | N | 0 | 0 | .controllerUuid | Controller UUID |  |  |  |  |
-|  |  | 21 | E | 0 | 0 | .infoSource | Information source is a pointer to the Configuration Object or Antenna Information File (AIF) that describes the VA (Virtual Antenna) being controlled by this packet. In order to ensure the Configuration Object index is unique, the most significant 16 bits  (bits 31:16) of this field indicate the MEL, and the least significant 16 bits (bits 15:0) indicate the Config Obj. or AIF index for that MEL. |  |  |  |  |
+|  |  | 21 | E | 0 | 0 | .infoSource | Information source is a pointer to the Configuration Object or Antenna Information File (AIF) that describes the VA (Virtual Aperture) being controlled by this packet. In order to ensure the Configuration Object index is unique, the most significant 16 bits  (bits 31:16) of this field indicate the MEL, and the least significant 16 bits (bits 15:0) indicate the Config Obj. or AIF index for that MEL. |  |  |  |  |
 |  |  | 20 | N | 0 | 0 | .trackId | Track ID |  |  |  |  |
 |  |  | 19 | N | 0 | 0 | .countryCode | Country code |  |  |  |  |
 |  |  | 18 | N | 0 | 0 | .operator | Operator |  |  |  |  |
@@ -679,7 +679,7 @@ The `Bit Used?` column specifies whether a bit (and if relevant, the related fie
 |  |  | 24 | N | 0 | 0 | .controlleeUuid | Controlee UUID |  |  |
 |  |  | 23 | N | 0 | 0 | .controllerId | Controller ID |  |  |
 |  |  | 22 | N | 0 | 0 | .controllerUuid | Controller UUID |  |  |
-|  |  | 21 | E | 0 | 0 | .infoSource | Information source is a pointer to the Configuration Object or Antenna Information File (AIF) that describes the VA (Virtual Antenna) being controlled by this packet. In order to ensure the Configuration Object index is unique, the most significant 16 bits  (bits 31:16) of this field indicate the MEL, and the least significant 16 bits (bits 15:0) indicate the Config Obj. or AIF index for that MEL. |  |  |
+|  |  | 21 | E | 0 | 0 | .infoSource | Information source is a pointer to the Configuration Object or Antenna Information File (AIF) that describes the VA (Virtual Aperture) being controlled by this packet. In order to ensure the Configuration Object index is unique, the most significant 16 bits  (bits 31:16) of this field indicate the MEL, and the least significant 16 bits (bits 15:0) indicate the Config Obj. or AIF index for that MEL. |  |  |
 |  |  | 20 | N | 0 | 0 | .trackId | Track ID |  |  |
 |  |  | 19 | N | 0 | 0 | .countryCode | Country code |  |  |
 |  |  | 18 | N | 0 | 0 | .operator | Operator |  |  |
