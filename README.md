@@ -16,10 +16,20 @@ The `ams-vita/spec/` folder contains the authoritative definition of the AMS GRA
 
 ## Build
 
-Populate `ams-vita/` with the AMS VITA library, then build and run the smoke test:
+Dependencies (`ams-vita` and `ams-math`) are automatically fetched by the build targets if not already present. To build and run the smoke test:
 
 ```bash
 make test
+```
+
+By default, dependencies are cloned from `https://gitlab.com/open-arsenal/ams-gra/hello-world-sk/libraries`.
+
+If `HELLO_WORLD_SK_NAMESPACE` is set, Make clones dependencies from `https://$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)/libraries` (`CI_SERVER_FQDN` defaults to `gitlab.com`).
+
+To use an alternate mirror or namespace directly, override `CI_SERVER_FQDN` and/or `HELLO_WORLD_SK_NAMESPACE`:
+
+```bash
+make CI_SERVER_FQDN=custom-mirror.example.com HELLO_WORLD_SK_NAMESPACE=custom/namespace test
 ```
 
 The container build uses the same target:
