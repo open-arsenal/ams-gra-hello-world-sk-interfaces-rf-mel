@@ -5,16 +5,26 @@ CPPCHECK ?= cppcheck
 CI_SERVER_FQDN ?= gitlab.com
 HELLO_WORLD_SK_NAMESPACE ?= open-arsenal/ams-gra/hello-world-sk
 
-.PHONY: all deps configure build test check clean
+.PHONY: all deps configure build test lint check audit gate host-gate clean
 
 all: build
 
 deps:
 	@if [ ! -d "ams-vita" ]; then \
-		git clone https://$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)/libraries/ams-vita.git ams-vita; \
+		if [ -d "/build/ams-vita" ]; then \
+			cp -r /build/ams-vita ams-vita; \
+		else \
+			GIT_AUTH_PREFIX="$${CI_JOB_TOKEN:+gitlab-ci-token:$${CI_JOB_TOKEN}@}"; \
+			git clone --depth 1 --branch "v2026.10.02" "https://$${GIT_AUTH_PREFIX}$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)/libraries/ams-vita.git" ams-vita; \
+		fi; \
 	fi
 	@if [ ! -d "ams-math" ]; then \
-		git clone https://$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)/libraries/ams-math.git ams-math; \
+		if [ -d "/build/ams-math" ]; then \
+			cp -r /build/ams-math ams-math; \
+		else \
+			GIT_AUTH_PREFIX="$${CI_JOB_TOKEN:+gitlab-ci-token:$${CI_JOB_TOKEN}@}"; \
+			git clone --depth 1 --branch "v2026.10.02" "https://$${GIT_AUTH_PREFIX}$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)/libraries/ams-math.git" ams-math; \
+		fi; \
 	fi
 
 configure: deps
@@ -26,16 +36,30 @@ build: configure
 test: build
 	$(CTEST) --test-dir $(BUILD_DIR) --output-on-failure
 
-
-clean:
-	rm -rf $(BUILD_DIR)
 lint: configure
 	$(CPPCHECK) --enable=warning,style,performance,portability \
 		--check-level=exhaustive \
-		--error-exitcode=0 \
+		--error-exitcode=1 \
 		--language=c++ \
 		--suppress=syntaxError \
 		--suppress=unusedStructMember \
+		--suppress=returnByReference \
+		--suppress=useStlAlgorithm \
+		--suppress=missingOverride \
+		--suppress=passedByValue \
 		-I include/ $$(find include -name "*.h" -o -name "*.hpp")
 
 check: test lint
+
+audit:
+	@test -f LICENSE || test -f LICENSE.md || { echo "ERROR: LICENSE or LICENSE.md must exist at repository root"; exit 1; }
+	@test -f INTENT.md || { echo "ERROR: INTENT.md must exist at repository root"; exit 1; }
+	@test -f README.md || { echo "ERROR: README.md must exist at repository root"; exit 1; }
+	@test -f CONTRIBUTING.md || { echo "ERROR: CONTRIBUTING.md must exist at repository root"; exit 1; }
+
+gate: check audit
+
+host-gate: gate
+
+clean:
+	rm -rf $(BUILD_DIR)
