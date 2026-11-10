@@ -14,12 +14,20 @@ The `ams-vita/spec/` folder contains the authoritative definition of the AMS GRA
 - Admin bounds, Power Modes, Face IDs
 - AMS VITA 49.2 data packet storage types for Jobs interfaces
 
-## Build
+## Build and validation
 
-Dependencies (`ams-vita` and `ams-math`) are automatically fetched by the build targets if not already present. To build and run the smoke test:
+Dependencies (`ams-vita` and `ams-math`) are automatically fetched by the build targets if not already present. Validate headers, build and run the smoke test, run lint checks, and verify repository documentation locally:
+
+```bash
+make gate
+```
+
+You can also run incremental checks:
 
 ```bash
 make test
+make check
+make audit
 ```
 
 By default, dependencies are cloned from `https://gitlab.com/open-arsenal/ams-gra/hello-world-sk/libraries`.
@@ -29,14 +37,18 @@ If `HELLO_WORLD_SK_NAMESPACE` is set, Make clones dependencies from `https://$(C
 To use an alternate mirror or namespace directly, override `CI_SERVER_FQDN` and/or `HELLO_WORLD_SK_NAMESPACE`:
 
 ```bash
-make CI_SERVER_FQDN=custom-mirror.example.com HELLO_WORLD_SK_NAMESPACE=custom/namespace test
+make CI_SERVER_FQDN=custom-mirror.example.com HELLO_WORLD_SK_NAMESPACE=custom/namespace gate
 ```
 
-The container build uses the same target:
+The multi-stage container build validates environment parity and packages the runtime image:
 
 ```bash
-docker build -t rfmel-test -f Containerfile .
+podman build -t rf-mel -f Containerfile .
 ```
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the local verification workflow, code style guidelines, and merge request requirements.
 
 ## License
 
