@@ -1,7 +1,11 @@
 include:
-  - component: $CI_SERVER_FQDN/$HELLO_WORLD_SK_NAMESPACE/ci-components/hwsk-service@v1.3.1
+  - component: $CI_SERVER_FQDN/$HELLO_WORLD_SK_NAMESPACE/ci-components/hwsk-service@v2.0.1
     inputs:
       project_name: "rf-mel"
+
+variables:
+  AMS_VITA_REF: "v2026.11.01"
+  AMS_MATH_REF: "v2026.11.01"
 
 # ── Dependency Provisioning & Runner Tuning ───────────────────────────────────
 
@@ -9,7 +13,9 @@ include:
   before_script:
     - buildah --version
     - buildah login -u "${CI_REGISTRY_USER}" -p "${CI_REGISTRY_PASSWORD}" "${CI_REGISTRY}"
-    - make deps
+    - >-
+      export BUILDER_EXTRA_BUILD_ARGS="--build-arg AMS_VITA_REF=$(hwsk-resolve-ref --dep-version "${AMS_VITA_REF}" --mode git)
+      --build-arg AMS_MATH_REF=$(hwsk-resolve-ref --dep-version "${AMS_MATH_REF}" --mode git)"
 
 build-builder-amd64:
   tags:
