@@ -4,6 +4,8 @@ CTEST ?= ctest
 CPPCHECK ?= cppcheck
 CI_SERVER_FQDN ?= gitlab.com
 HELLO_WORLD_SK_NAMESPACE ?= open-arsenal/ams-gra/hello-world-sk
+AMS_VITA_REF ?= v2026.11.01
+AMS_MATH_REF ?= v2026.11.01
 
 .PHONY: all deps configure build test lint check audit gate host-gate clean
 
@@ -14,24 +16,30 @@ deps:
 		if [ -d "/build/ams-vita" ]; then \
 			cp -r /build/ams-vita ams-vita; \
 		else \
-			GIT_AUTH_PREFIX="$${CI_JOB_TOKEN:+gitlab-ci-token:$${CI_JOB_TOKEN}@}"; \
-			git clone --depth 1 --branch "v2026.10.02" "https://$${GIT_AUTH_PREFIX}$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)/libraries/ams-vita.git" ams-vita; \
+			RESOLVED_AMS_VITA="$$(if command -v hwsk-resolve-ref >/dev/null 2>&1; then hwsk-resolve-ref --dep-version "$(AMS_VITA_REF)" --mode git; else printf '%s' "$(AMS_VITA_REF)"; fi)"; \
+			git clone --depth 1 --branch "$$RESOLVED_AMS_VITA" "https://$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)/libraries/ams-vita.git" ams-vita; \
 		fi; \
 	fi
 	@if [ ! -d "ams-math" ]; then \
 		if [ -d "/build/ams-math" ]; then \
 			cp -r /build/ams-math ams-math; \
 		else \
-			GIT_AUTH_PREFIX="$${CI_JOB_TOKEN:+gitlab-ci-token:$${CI_JOB_TOKEN}@}"; \
-			git clone --depth 1 --branch "v2026.10.02" "https://$${GIT_AUTH_PREFIX}$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)/libraries/ams-math.git" ams-math; \
+			RESOLVED_AMS_MATH="$$(if command -v hwsk-resolve-ref >/dev/null 2>&1; then hwsk-resolve-ref --dep-version "$(AMS_MATH_REF)" --mode git; else printf '%s' "$(AMS_MATH_REF)"; fi)"; \
+			git clone --depth 1 --branch "$$RESOLVED_AMS_MATH" "https://$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)/libraries/ams-math.git" ams-math; \
 		fi; \
 	fi
 
 configure: deps
-	$(CMAKE) -S . -B $(BUILD_DIR) -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+	@if [ ! -f "$(BUILD_DIR)/CMakeCache.txt" ]; then \
+		$(CMAKE) -S . -B $(BUILD_DIR) -DCMAKE_EXPORT_COMPILE_COMMANDS=ON; \
+	fi
 
 build: configure
-	$(CMAKE) --build $(BUILD_DIR) --parallel
+	@if [ "$(BUILD_DIR)" = "/build/build" ] && [ -f "/build/build/CMakeCache.txt" ]; then \
+		true; \
+	else \
+		$(CMAKE) --build $(BUILD_DIR) --parallel; \
+	fi
 
 test: build
 	$(CTEST) --test-dir $(BUILD_DIR) --output-on-failure

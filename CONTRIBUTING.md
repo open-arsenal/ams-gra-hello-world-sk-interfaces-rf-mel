@@ -18,7 +18,7 @@ Install the following host tools to run Make targets natively:
 - `cppcheck` (invoked by `make lint` for static analysis of C++ headers)
 
 
-For containerized verification and continuous integration, [`Containerfile`](Containerfile) defines a multi-stage build on the AlmaLinux builder and micro runtime base images configured in [`Containerfile`](Containerfile) and [`.gitlab-ci.yml`](.gitlab-ci.yml). The `deps` stage installs `epel-release`, `gcc-c++`, `make`, `cmake`, `git`, `cppcheck`, and `boost-devel`. The `builder` stage runs `make gate` inside `/build`. The `runtime` stage copies `/build/include/` into `/usr/local/include/`.
+For containerized verification and continuous integration, [`Containerfile`](Containerfile) defines a multi-stage build on the AlmaLinux builder and micro runtime base images configured in [`Containerfile`](Containerfile) and [`.gitlab-ci.yml`](.gitlab-ci.yml). The `dev` stage installs the C++ build and static analysis toolchain (see [`Containerfile`](Containerfile)), and the `deps` stage fetches `ams-vita` at `AMS_VITA_REF` and `ams-math` at `AMS_MATH_REF`. The `builder` stage runs `make gate` inside `/build`. The `runtime` stage copies `/build/include/` into `/usr/local/include/`.
 
 
 ## Building and testing locally
@@ -26,7 +26,7 @@ For containerized verification and continuous integration, [`Containerfile`](Con
 Radio Frequency (RF) Multi-Function Aperture (MFA) Encapsulation Layer (MEL) uses [`Makefile`](Makefile) as its verification entry point. By default, [`Makefile`](Makefile) sets `BUILD_DIR ?= build`, `CMAKE ?= cmake`, `CTEST ?= ctest`, and `CPPCHECK ?= cppcheck`. It also sets `CI_SERVER_FQDN ?= gitlab.com` and `HELLO_WORLD_SK_NAMESPACE ?= open-arsenal/ams-gra/hello-world-sk`.
 
 
-If `ams-vita/` or `ams-math/` is missing, `make deps` copies `/build/ams-vita` or `/build/ams-math` when present. Otherwise, it clones `https://${GIT_AUTH_PREFIX}$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)/libraries/ams-vita.git` and `https://${GIT_AUTH_PREFIX}$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)/libraries/ams-math.git`. If `CI_JOB_TOKEN` is set in the environment, `make deps` prefixes each clone URL with `gitlab-ci-token:${CI_JOB_TOKEN}@`.
+If `ams-vita/` or `ams-math/` is missing, `make deps` copies `/build/ams-vita` or `/build/ams-math` when present. Otherwise, it clones `https://$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)/libraries/ams-vita.git` and `https://$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)/libraries/ams-math.git` using plain HTTPS (authenticating via the host Git configuration when needed).
 
 ```bash
 # Run the full verification gate (check and audit) before opening a Merge Request (MR)
@@ -69,7 +69,7 @@ make clean
 | `make gate` | Runs `check` (`test` and `lint`) and `audit`. Run this target before opening an MR. |
 | `make host-gate` | Alias for `make gate`. |
 | `make check` | Runs `test` and `lint`. |
-| `make deps` | If `ams-vita` or `ams-math` is absent, copies `/build/ams-vita` or `/build/ams-math` when present or clones `libraries/ams-vita.git` and `libraries/ams-math.git` from `https://${GIT_AUTH_PREFIX}$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)`. |
+| `make deps` | If `ams-vita` or `ams-math` is absent, copies `/build/ams-vita` or `/build/ams-math` when present or clones `libraries/ams-vita.git` and `libraries/ams-math.git` from `https://$(CI_SERVER_FQDN)/$(HELLO_WORLD_SK_NAMESPACE)`. |
 | `make configure` | Runs `deps`, then configures the CMake build directory (`cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`). |
 | `make build` / `make all` | Runs `configure` and builds the CMake targets (`cmake --build build --parallel`). |
 | `make test` | Runs `build`, then executes CTest (`ctest --test-dir build --output-on-failure`), including `test_job_data_format`. |
@@ -124,7 +124,7 @@ Before opening an MR, verify the following items:
 
 On merge requests and the default branch, the CI pipeline ([`.gitlab-ci.yml`](.gitlab-ci.yml) via `ci-components/hwsk-service`) runs these stages:
 
-- Runs `make deps` and builds `amd64` and `arm64` builder images (`build-builder-amd64` and `build-builder-arm64`) with content-addressable base caching (`builder:base-<hash>-<arch>`).
+- Builds `amd64` and `arm64` builder images (`build-builder-amd64` and `build-builder-arm64`) with two-tier content-addressable caching (`builder:dev-<hash>-<arch>` for the `dev` toolchain stage and `builder:base-<hash>-<arch>` for the `deps` stage).
 - Runs `make gate` in the `validate` stage (`validate-amd64` and `validate-arm64`).
 - Builds `amd64` and `arm64` runtime images (`build-runtime-amd64` and `build-runtime-arm64`).
 - Runs container scanning, secret detection, Static Application Security Testing (SAST), and Infrastructure as Code (IaC) SAST in the `security` stage.
