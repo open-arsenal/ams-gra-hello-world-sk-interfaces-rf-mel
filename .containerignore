@@ -1,9 +1,6 @@
 .git/
 build/
-ams-vita/.git/
-ams-vita/build/
-ams-vita/tests/build/
-ams-math/.git/
-ams-math/build/
+ams-vita/
+ams-math/
 .cache/
 tmp/
